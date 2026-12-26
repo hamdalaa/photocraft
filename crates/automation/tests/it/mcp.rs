@@ -231,6 +231,12 @@ async fn command_list_supports_compact_discovery_and_exact_lookup() {
     assert_eq!(partial, json!([]));
     let filtered = json_of(&call(&client, "command_list", json!({"filter": "ellipse", "compact": true})).await);
     assert!(filtered.as_array().unwrap().iter().any(|row| row["id"] == "select.rect"));
+
+    json_of(&call(&client, "doc_new", json!({"width": 32, "height": 32})).await);
+    let active = json_of(&call(&client, "command_list", json!({"id": id, "enabled_only": true, "compact": true})).await);
+    assert_eq!(active, json!([{"id": id, "label": row["label"], "enabled": true}]));
+    let excluded = json_of(&call(&client, "command_list", json!({"id": id, "filter": "ellipse"})).await);
+    assert_eq!(excluded, json!([]));
     client.cancel().await.unwrap();
 }
 

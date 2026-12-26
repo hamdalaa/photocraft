@@ -593,7 +593,16 @@ impl Headless {
     }
 
     pub fn command_list(&self) -> Value {
-        Value::Array(command_specs().iter().map(|c| photocraft_engine::commands::list_entry(&self.session, c, self.session.disabled_reason(c.id))).collect())
+        self.command_list_for(None)
+    }
+
+    /// An exact lookup evaluates availability only for the requested command, using the current session.
+    pub(crate) fn command_list_for(&self, id: Option<&str>) -> Value {
+        let specs = match id {
+            Some(id) => photocraft_engine::commands::find(id).map(std::slice::from_ref).unwrap_or_default(),
+            None => command_specs(),
+        };
+        Value::Array(specs.iter().map(|c| photocraft_engine::commands::list_entry(&self.session, c, self.session.disabled_reason(c.id))).collect())
     }
 
     pub fn command_run(&mut self, id: &str, params: Value) -> Result<Value, AutomationError> {
