@@ -1094,7 +1094,8 @@ impl PhotocraftMcp {
         disabledReason and needsDocument. A lookup with no matching command returns an empty array. \
         When needsDocument is true, open or create one with doc_open or doc_new.")]
     async fn command_list(&self, Parameters(p): Parameters<ListParams>) -> Result<CallToolResult, McpError> {
-        let (all, headless) = if let Some(r) = self.headless_op(|h| Ok(h.command_list())).await {
+        let id = p.id.clone();
+        let (all, headless) = if let Some(r) = self.headless_op(move |h| Ok(h.command_list_for(id.as_deref()))).await {
             (r, true)
         } else {
             let Some(b) = self.bridge_client() else {
